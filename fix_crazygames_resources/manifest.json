@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Fix Game Resources (404 补全)",
+  "version": "1.0.0",
+  "description": "监听 CrazyGames 游戏页面 404 资源，从游戏域名拉取并保存到本地下载目录。",
+  "permissions": [
+    "activeTab",
+    "downloads",
+    "storage",
+    "tabs",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "http://*/*",
+    "https://*/*"
+  ],
+  "action": {
+    "default_title": "补全 404 资源（点击打开控制面板）"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  }
+}

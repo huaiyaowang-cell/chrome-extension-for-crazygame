@@ -1,0 +1,19 @@
+# 复制为 conf.rabigame.yaml 并填写（该文件已加入 .gitignore，不会提交）
+#   cp conf.rabigame.yaml.example conf.rabigame.yaml
+
+BUCKET: your-bucket-name
+
+# GC_KEY：JSON 对象（fix_game_resources 弹窗推荐）/ JSON 字符串 / 本机 .json 路径
+GC_KEY: /absolute/path/to/service-account.json
+
+# 桶内路径前缀
+BUCKET_TARGET: r_game
+
+# 不同 GCS bucket 对应的 CDN 域名（用于上传完成后的游戏入口地址）
+BUCKET_CDN_MAP:
+  rabigame: rabigame.fun
+  rabigame-puzzlegame: puzzle.rabigame.fun
+
+# 单游戏上传时的文件名 glob 过滤（可选）
+UPLOAD_INCLUDE_FILES: []
+UPLOAD_EXCLUDE_FILES: []

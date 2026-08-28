@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>补全 404 资源</title>
+    <style>
+      * { box-sizing: border-box; }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        min-width: 1040px;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        min-height: 870px;
+        padding: 12px 14px;
+        color: #111827;
+        font-size: 13px;
+        overflow-x: hidden;
+      }
+      .popup-footer {
+        padding-top: 8px;
+      }
+      h1 {
+        font-size: 16px;
+        margin: 0 0 12px;
+        color: #111827;
+      }
+      .form-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .form-row label {
+        flex: 0 0 100px;
+        color: #4b5563;
+        font-size: 12px;
+      }
+      .form-row input {
+        flex: 1;
+        min-width: 0;
+        max-width: 100%;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        padding: 8px 10px;
+        font-size: 12px;
+      }
+      .form-row--stack {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .form-row--stack label {
+        flex: none;
+      }
+      .form-row input:focus {
+        outline: none;
+        border-color: #10b981;
+      }
+      .form-row input::placeholder,
+      .form-row textarea::placeholder {
+        color: #9ca3af;
+      }
+      .form-row textarea {
+        flex: 1;
+        min-width: 0;
+        max-width: 100%;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        padding: 8px 10px;
+        font-size: 11px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        line-height: 1.35;
+        resize: vertical;
+        min-height: 96px;
+      }
+      .form-row textarea:focus {
+        outline: none;
+        border-color: #10b981;
+      }
+      .section {
+        margin-top: 12px;
+        border-top: 1px solid #e5e7eb;
+        padding-top: 10px;
+      }
+      .section-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #374151;
+        margin: 0 0 8px;
+      }
+      .hint {
+        font-size: 10px;
+        color: #6b7280;
+        margin-top: 4px;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      code {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      button {
+        border: 0;
+        border-radius: 6px;
+        padding: 9px 14px;
+        font-size: 13px;
+        cursor: pointer;
+        background: #10b981;
+        color: #fff;
+      }
+      button:hover { background: #059669; }
+      button:disabled {
+        background: #9ca3af;
+        cursor: not-allowed;
+      }
+      button.secondary {
+        background: #e5e7eb;
+        color: #374151;
+      }
+      button.secondary:hover { background: #d1d5db; }
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .list-box {
+        max-height: 330px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        padding: 8px;
+        background: #f9fafb;
+        font-size: 12px;
+      }
+      .list-item {
+        padding: 4px 6px;
+        border-bottom: 1px solid #f3f4f6;
+        word-break: break-all;
+        overflow-wrap: anywhere;
+      }
+      .list-item:last-child { border-bottom: 0; }
+      .list-item .path { color: #059669; }
+      .list-item .url { color: #6b7280; font-size: 10px; }
+      .empty-list { color: #9ca3af; padding: 8px; }
+      .failed-list .list-item .url { color: #dc2626; }
+      .failed-list .list-item .error { color: #b91c1c; font-size: 10px; }
+      .status-msg {
+        margin: 0;
+        padding: 6px 8px;
+        border-radius: 6px;
+        font-size: 11px;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        white-space: pre-wrap;
+      }
+      .status-msg.info { background: #dbeafe; color: #1e40af; }
+      .status-msg.error { background: #fee2e2; color: #b91c1c; }
+      .status-msg.ok { background: #d1fae5; color: #065f46; }
+      .top-hint { margin: 0 0 10px; line-height: 1.4; }
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 8px 0;
+        cursor: pointer;
+      }
+      .sink-section { margin-top: 0; border-top: 0; padding-top: 0; }
+      .sink-fixed-info code {
+        word-break: break-all;
+        font-size: 10px;
+      }
+
+      .local-games-summary {
+        font-size: 11px;
+        color: #6b7280;
+        margin: 0 0 8px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .local-games-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+        gap: 10px;
+        max-height: 420px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: 4px 2px;
+      }
+
+      .local-game-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 4px;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        background: #f9fafb;
+        cursor: pointer;
+        color: inherit;
+        font: inherit;
+        transition: background 0.15s, border-color 0.15s;
+      }
+
+      .local-game-card:hover {
+        background: #ecfdf5;
+        border-color: #6ee7b7;
+      }
+
+      .local-game-card.uploading {
+        opacity: 0.55;
+        cursor: wait;
+      }
+
+      .local-game-card img {
+        width: 68px;
+        height: 68px;
+        border-radius: 10px;
+        object-fit: cover;
+        background: #e5e7eb;
+      }
+
+      .local-game-card span.local-game-card__title {
+        font-size: 11px;
+        line-height: 1.2;
+        text-align: center;
+        color: #374151;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+
+      .local-game-card__category {
+        font-size: 9px;
+        line-height: 1.2;
+        color: #059669;
+        background: #ecfdf5;
+        border-radius: 4px;
+        padding: 1px 4px;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .local-game-card.unavailable .local-game-card__category {
+        color: #9ca3af;
+        background: #f3f4f6;
+      }
+
+      .category-filter-row select {
+        flex: 1;
+        min-width: 0;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        padding: 8px 10px;
+        font-size: 12px;
+        background: #fff;
+      }
+
+      .local-games-empty {
+        font-size: 12px;
+        color: #6b7280;
+        padding: 8px 0;
+      }
+
+      .local-game-menu {
+        display: none;
+        position: fixed;
+        z-index: 200;
+        min-width: 148px;
+        padding: 4px;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      }
+
+      .local-game-menu.visible {
+        display: block;
+      }
+
+      .local-game-menu-item {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: #111827;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .local-game-menu-item:hover {
+        background: #ecfdf5;
+        color: #065f46;
+      }
+
+      .local-game-card.menu-open {
+        border-color: #10b981;
+        background: #ecfdf5;
+      }
+
+      .local-game-card.unavailable {
+        cursor: not-allowed;
+        background: #f3f4f6;
+        border-color: #e5e7eb;
+        opacity: 0.92;
+      }
+
+      .local-game-card.unavailable:hover {
+        background: #f3f4f6;
+        border-color: #d1d5db;
+      }
+
+      .local-game-card__icon-wrap {
+        position: relative;
+        width: 68px;
+        height: 68px;
+        flex-shrink: 0;
+      }
+
+      .local-game-card.unavailable .local-game-card__icon-wrap img,
+      .local-game-card.unavailable .local-game-card__icon-wrap .local-game-card__placeholder {
+        filter: grayscale(1);
+        opacity: 0.45;
+      }
+
+      .local-game-card__lock {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: rgba(243, 244, 246, 0.72);
+        font-size: 24px;
+        line-height: 1;
+        pointer-events: none;
+      }
+
+      .local-game-card.unavailable span {
+        color: #9ca3af;
+      }
+
+      .cdn-upload-panel {
+        margin-top: 10px;
+        padding: 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #f9fafb;
+      }
+
+      .cdn-upload-panel .panel-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: #374151;
+        margin: 0 0 8px;
+      }
+
+      .upload-progress-track {
+        height: 8px;
+        border-radius: 4px;
+        background: #e5e7eb;
+        overflow: hidden;
+        margin-bottom: 8px;
+      }
+
+      .upload-progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #10b981, #059669);
+        transition: width 0.2s ease;
+      }
+
+      .upload-progress-text {
+        font-size: 11px;
+        color: #4b5563;
+        margin: 0 0 8px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .upload-entry-row {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .upload-entry-row input {
+        flex: 1;
+        min-width: 0;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        padding: 6px 8px;
+        font-size: 11px;
+      }
+
+      .upload-entry-row button {
+        flex-shrink: 0;
+        padding: 6px 10px;
+        font-size: 11px;
+      }
+
+      .static-server-info {
+        margin: 8px 0 0;
+        padding: 8px 10px;
+        border-radius: 6px;
+        border: 1px solid #e5e7eb;
+        background: #fff;
+        font-size: 11px;
+        line-height: 1.45;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        max-height: 140px;
+        overflow-y: auto;
+        color: #374151;
+      }
+
+      .static-server-info.running {
+        border-color: #6ee7b7;
+        background: #ecfdf5;
+      }
+
+      .app-tabs {
+        display: flex;
+        gap: 4px;
+        margin: 0 0 8px;
+        border-bottom: 1px solid #e5e7eb;
+        padding-bottom: 0;
+      }
+
+      .app-tab {
+        flex: 1;
+        padding: 8px 12px;
+        font-size: 13px;
+        font-weight: 500;
+        background: transparent;
+        color: #6b7280;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 6px 6px 0 0;
+        margin-bottom: -1px;
+      }
+
+      .app-tab:hover {
+        background: #f3f4f6;
+        color: #374151;
+      }
+
+      .app-tab.active {
+        color: #059669;
+        border-bottom-color: #10b981;
+        background: #ecfdf5;
+      }
+
+      .global-status-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        padding: 8px 10px;
+        margin-bottom: 10px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 11px;
+        line-height: 1.4;
+        color: #4b5563;
+      }
+
+      .global-status-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 0;
+        background: none;
+        padding: 0;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        text-align: left;
+        max-width: 100%;
+      }
+
+      .global-status-item:hover {
+        color: #059669;
+      }
+
+      .global-status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: #9ca3af;
+      }
+
+      .global-status-dot.ok {
+        background: #10b981;
+      }
+
+      .global-status-dot.warn {
+        background: #f59e0b;
+      }
+
+      .tab-panel .section:first-child {
+        margin-top: 0;
+        border-top: 0;
+        padding-top: 0;
+      }
+
+      .tab-panel {
+        min-height: 520px;
+      }
+
+      .settings-group {
+        margin-top: 10px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 0 10px 10px;
+        background: #fafafa;
+      }
+
+      .settings-group[open] {
+        background: #fff;
+      }
+
+      .settings-group__title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #374151;
+        padding: 10px 4px;
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .settings-group__title::-webkit-details-marker {
+        display: none;
+      }
+
+      .settings-group__title::before {
+        content: "▸ ";
+        color: #9ca3af;
+      }
+
+      .settings-group[open] .settings-group__title::before {
+        content: "▾ ";
+      }
+
+      .settings-group__body {
+        padding-top: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="popup-header">
+      <h1>补全 404 资源</h1>
+      <p class="hint top-hint">与 download-crazygames-game 共用本地服务。落盘：<code>{输出根}/&lt;游戏名&gt;/</code></p>
+    </div>
+
+    <nav class="app-tabs" role="tablist" aria-label="功能分页">
+      <button type="button" class="app-tab active" data-tab="listen" role="tab" aria-selected="true">监听</button>
+      <button type="button" class="app-tab" data-tab="library" role="tab" aria-selected="false">游戏库</button>
+      <button type="button" class="app-tab" data-tab="settings" role="tab" aria-selected="false">设置</button>
+    </nav>
+
+    <div class="global-status-bar" id="globalStatusBar">
+      <button type="button" class="global-status-item" id="statusSinkBtn" title="打开设置 · 本地写盘">
+        <span class="global-status-dot" id="statusSinkDot"></span>
+        <span id="statusSinkText">本地服务: …</span>
+      </button>
+      <button type="button" class="global-status-item" id="statusPreviewBtn" title="打开设置 · 本地预览">
+        <span class="global-status-dot" id="statusPreviewDot"></span>
+        <span id="statusPreviewText">预览: …</span>
+      </button>
+      <span class="global-status-item" style="cursor: default" id="statusOpenerWrap">
+        <span class="global-status-dot" id="statusOpenerDot"></span>
+        <span id="statusOpenerText">绑定标签: …</span>
+      </span>
+    </div>
+
+    <div class="popup-main">
+      <section class="tab-panel" data-tab-panel="listen" id="tabPanelListen">
+        <div class="section listen-section">
+          <div class="section-title">404 补全</div>
+          <div class="form-row">
+            <label>游戏 CDN 根地址</label>
+            <input type="text" id="domain" placeholder="minigame 或 CrazyGames 完整地址均可" />
+          </div>
+          <div class="form-row">
+            <label>游戏名（可选）</label>
+            <input type="text" id="gameName" placeholder="从当前页 URL 解析" />
+          </div>
+          <p class="hint">开始监听后，会根据当前页 URL 自动读取同目录 <code>assets-manifest.json</code> 的 <code>gameUrl</code>（去掉参数）与游戏名；切换游戏页时自动更新。</p>
+          <div class="btn-row">
+            <button type="button" id="saveSettings">保存设置</button>
+            <button type="button" id="toggleListen">开始监听</button>
+          </div>
+        </div>
+        <div class="section">
+          <div class="section-title">404 资源（同源请求）</div>
+          <div id="list404" class="list-box">
+            <div class="empty-list">点击「开始监听」后，在游戏页刷新或操作，监听到的 404 会列在下方并自动下载补全。</div>
+          </div>
+          <div class="btn-row" style="margin-top: 8px;">
+            <button type="button" class="secondary" id="clear404">清空 404 列表</button>
+          </div>
+        </div>
+        <div class="section" id="failedSection" style="display: none;">
+          <div class="section-title">下载失败的资源</div>
+          <div id="failedList" class="list-box failed-list"></div>
+        </div>
+      </section>
+      <section class="tab-panel" data-tab-panel="library" id="tabPanelLibrary" hidden>
+        <div class="section" id="localGamesSection">
+          <div class="section-title">本地游戏库</div>
+          <p class="hint">扫描输出根目录，显示头像。<strong>可用</strong>：有 <code>index.html</code> 且配套脚本齐全（如 <code>crazygames-sdk-stub.js</code>）；<strong>🔒</strong> 为未就绪。分类来自 <a href="https://api.rabigame.fun/api/v1/categories" target="_blank" rel="noopener">Rabigame API</a>。</p>
+          <div class="form-row category-filter-row">
+            <label>分类筛选</label>
+            <select id="gameCategoryFilter">
+              <option value="all">全部</option>
+              <option value="uncategorized">未分类</option>
+            </select>
+          </div>
+          <div class="form-row category-filter-row">
+            <label>预设分类</label>
+            <select id="gameCategorySelect">
+              <option value="">（清除分类）</option>
+            </select>
+          </div>
+          <p id="categoryApiHint" class="hint" style="display: none"></p>
+          <div class="btn-row">
+            <button type="button" class="secondary" id="loadLocalGamesBtn">立即刷新</button>
+          </div>
+          <p class="hint">打开控制面板后每 5 秒自动刷新；也可手动点击「立即刷新」。</p>
+          <p id="localGamesSummary" class="local-games-summary" style="display: none"></p>
+          <div id="localGamesGrid" class="local-games-grid" style="display: none"></div>
+          <div id="localGamesEmpty" class="local-games-empty">填写输出根目录后点击「读取本地游戏」。</div>
+          <div id="localGameMenu" class="local-game-menu" role="menu" hidden>
+            <button type="button" class="local-game-menu-item" data-action="preview" role="menuitem">切换游戏地址</button>
+            <button type="button" class="local-game-menu-item" data-action="upload" role="menuitem">上传到 CDN</button>
+            <button type="button" class="local-game-menu-item" data-action="category" role="menuitem">设置分类</button>
+          </div>
+          <div id="cdnUploadPanel" class="cdn-upload-panel" style="display: none">
+            <p class="panel-title" id="cdnUploadPanelTitle">CDN 上传</p>
+            <div class="upload-progress-track">
+              <div id="uploadProgressFill" class="upload-progress-fill"></div>
+            </div>
+            <p id="uploadProgressText" class="upload-progress-text"></p>
+            <div id="uploadEntryRow" class="upload-entry-row" style="display: none">
+              <input type="text" id="uploadEntryUrl" readonly />
+              <button type="button" class="secondary" id="copyUploadEntryBtn">复制</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="tab-panel" data-tab-panel="settings" id="tabPanelSettings" hidden>
+        <details class="settings-group" open>
+          <summary class="settings-group__title">本地写盘</summary>
+          <div class="settings-group__body">
+            <label class="checkbox-row">
+              <input type="checkbox" id="useLocalSink" checked />
+              使用本地服务（npm run cg-server）
+            </label>
+            <div class="form-row">
+              <label>服务地址</label>
+              <input type="text" id="sinkServerUrl" value="http://127.0.0.1:22223" />
+            </div>
+            <div class="form-row">
+              <label>输出根目录</label>
+              <input type="text" id="sinkOutputRoot" placeholder="/Users/you/Downloads/downloaded-games" />
+            </div>
+            <div class="btn-row">
+              <button type="button" class="secondary" id="testSinkBtn">检测服务</button>
+              <button type="button" class="secondary" id="importManifestBtn">读 manifest</button>
+            </div>
+          </div>
+        </details>
+        <details class="settings-group">
+          <summary class="settings-group__title">本地预览服务</summary>
+          <div class="settings-group__body" id="staticServerSection">
+            <p class="hint">在「输出根目录」启动 <code>python3 -m http.server</code>，用于浏览器打开本地游戏。</p>
+            <div class="form-row">
+              <label>预览端口</label>
+              <input type="number" id="staticServerPort" value="8090" min="1024" max="65535" step="1" />
+            </div>
+            <div class="btn-row">
+              <button type="button" id="startStaticServerBtn">启动服务</button>
+              <button type="button" class="secondary" id="stopStaticServerBtn">停止服务</button>
+              <button type="button" class="secondary" id="refreshStaticServerBtn">刷新状态</button>
+            </div>
+            <pre id="staticServerInfo" class="static-server-info">未启动</pre>
+          </div>
+        </details>
+        <details class="settings-group">
+          <summary class="settings-group__title">CDN 上传（GCS）</summary>
+          <div class="settings-group__body" id="cdnSection">
+            <div class="form-row">
+              <label>BUCKET</label>
+              <input type="text" id="cdnBucket" placeholder="GCS bucket 名称" autocomplete="off" />
+            </div>
+            <div class="form-row form-row--stack">
+              <label>GC_KEY</label>
+              <textarea id="cdnGcKey" rows="6" spellcheck="false" placeholder='粘贴 service account JSON，例如 {"type":"service_account",...}' autocomplete="off"></textarea>
+              <p class="hint">支持 JSON 对象，或本机 .json 文件绝对路径（二选一）</p>
+            </div>
+            <div class="form-row">
+              <label>BUCKET_TARGET</label>
+              <input type="text" id="cdnBucketTarget" value="r_game" placeholder="r_game" autocomplete="off" />
+            </div>
+            <div class="form-row form-row--stack">
+              <label>BUCKET_CDN_MAP</label>
+              <textarea id="cdnBucketCdnMap" rows="3" spellcheck="false" placeholder='{"rabigame":"rabigame.fun","rabigame-puzzlegame":"puzzle.rabigame.fun"}' autocomplete="off"></textarea>
+              <p class="hint">JSON 对象：bucket 名 → CDN 域名（用于生成上传完成后的入口地址）</p>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="cdnDev" />
+              上传到 dev 前缀（r_game/dev）
+            </label>
+            <div class="btn-row">
+              <button type="button" class="secondary" id="saveCdnSettingsBtn">保存 CDN 配置</button>
+              <button type="button" class="secondary" id="exportCdnSettingsBtn">导出</button>
+              <button type="button" class="secondary" id="importCdnSettingsBtn">导入</button>
+              <input type="file" id="importCdnSettingsFile" accept=".json,application/json" hidden />
+            </div>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <div class="popup-footer">
+      <div id="status" class="status-msg" style="display: none;"></div>
+    </div>
+    <script src="rabigame-categories.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

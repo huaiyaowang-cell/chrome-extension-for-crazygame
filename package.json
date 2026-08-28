@@ -1,0 +1,17 @@
+{
+  "name": "crazygames-extension",
+  "version": "1.0.0",
+  "description": "CrazyGames 抓取 / 404 补全 / CDN 上传工具链",
+  "main": "index.js",
+  "scripts": {
+    "cg-server": "node __cg-dl-server__/src/server.mjs",
+    "cg-server:games": "CG_DL_OUTPUT_ROOT=./games node __cg-dl-server__/src/server.mjs",
+    "upload:cdn": "node tools/run-python.mjs tools/upload_game_to_cdn.py",
+    "upload:cdn:deps": "node tools/run-python.mjs -m pip install google-cloud-storage pyyaml"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "brotli-dec-wasm": "^2.3.2"
+  }
+}

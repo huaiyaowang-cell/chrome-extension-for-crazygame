@@ -1,0 +1,11 @@
+
+
+node_modules/
+.output/
+
+# 本地 HTTPS 自签证书（可选）
+tools/certs/*.key
+tools/certs/*.crt
+
+# macOS
+.DS_Store
